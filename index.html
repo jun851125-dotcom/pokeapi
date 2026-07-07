@@ -1,0 +1,789 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>中文寶可夢圖鑑</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #f6f8fb;
+      --panel: #ffffff;
+      --ink: #17202a;
+      --muted: #64748b;
+      --line: #d8e0ea;
+      --accent: #e43d30;
+      --accent-dark: #b92e26;
+      --green: #1f9f75;
+      --yellow: #ffcb05;
+      --blue: #2f6fb3;
+      --shadow: 0 18px 45px rgba(23, 32, 42, .12);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: "Noto Sans TC", "Microsoft JhengHei", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+      background:
+        radial-gradient(circle at top left, rgba(255, 203, 5, .28), transparent 32rem),
+        linear-gradient(180deg, #f8fbff 0%, var(--bg) 100%);
+      color: var(--ink);
+    }
+
+    button,
+    input,
+    select {
+      font: inherit;
+    }
+
+    .app {
+      width: min(1180px, calc(100% - 32px));
+      margin: 0 auto;
+      padding: 28px 0 40px;
+    }
+
+    header {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 20px;
+      align-items: end;
+      margin-bottom: 20px;
+    }
+
+    h1 {
+      margin: 0 0 8px;
+      font-size: clamp(2rem, 5vw, 4.5rem);
+      line-height: .95;
+      letter-spacing: 0;
+    }
+
+    .subtitle {
+      margin: 0;
+      color: var(--muted);
+      font-size: 1rem;
+      max-width: 720px;
+    }
+
+    .api-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      min-height: 40px;
+      padding: 8px 12px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: var(--panel);
+      color: var(--muted);
+      white-space: nowrap;
+      box-shadow: 0 8px 20px rgba(23, 32, 42, .06);
+    }
+
+    .status-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--green);
+    }
+
+    .toolbar {
+      display: grid;
+      grid-template-columns: minmax(180px, 1fr) 160px 132px 132px;
+      gap: 12px;
+      align-items: center;
+      padding: 14px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: rgba(255, 255, 255, .86);
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(10px);
+      position: sticky;
+      top: 12px;
+      z-index: 5;
+    }
+
+    .field {
+      position: relative;
+    }
+
+    .field input,
+    .field select {
+      width: 100%;
+      min-height: 46px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #fff;
+      color: var(--ink);
+      outline: none;
+    }
+
+    .field input {
+      padding: 0 14px 0 42px;
+    }
+
+    .field select {
+      padding: 0 36px 0 12px;
+      appearance: none;
+    }
+
+    .field input:focus,
+    .field select:focus {
+      border-color: var(--blue);
+      box-shadow: 0 0 0 3px rgba(47, 111, 179, .16);
+    }
+
+    .search-icon {
+      position: absolute;
+      left: 14px;
+      top: 50%;
+      width: 18px;
+      height: 18px;
+      transform: translateY(-50%);
+      color: var(--muted);
+      pointer-events: none;
+    }
+
+    .button {
+      min-height: 46px;
+      border: 0;
+      border-radius: 8px;
+      background: var(--accent);
+      color: #fff;
+      cursor: pointer;
+      font-weight: 700;
+      transition: transform .16s ease, background .16s ease;
+    }
+
+    .button:hover {
+      background: var(--accent-dark);
+      transform: translateY(-1px);
+    }
+
+    .button.secondary {
+      border: 1px solid var(--line);
+      background: #fff;
+      color: var(--ink);
+    }
+
+    .button.secondary:hover {
+      background: #eef4fb;
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: 380px minmax(0, 1fr);
+      gap: 18px;
+      margin-top: 18px;
+      align-items: start;
+    }
+
+    .detail {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: var(--panel);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+      position: sticky;
+      top: 92px;
+    }
+
+    .detail-hero {
+      min-height: 330px;
+      display: grid;
+      place-items: center;
+      background:
+        linear-gradient(135deg, rgba(228, 61, 48, .9), rgba(47, 111, 179, .88)),
+        radial-gradient(circle at 70% 18%, rgba(255, 203, 5, .8), transparent 12rem);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .detail-hero::before {
+      content: "";
+      position: absolute;
+      width: 260px;
+      height: 260px;
+      border: 22px solid rgba(255, 255, 255, .16);
+      border-radius: 50%;
+      bottom: -80px;
+      right: -50px;
+    }
+
+    .detail-hero img {
+      width: min(82%, 285px);
+      image-rendering: auto;
+      filter: drop-shadow(0 20px 18px rgba(0, 0, 0, .24));
+      z-index: 1;
+    }
+
+    .detail-body {
+      padding: 18px;
+    }
+
+    .id-label {
+      color: var(--muted);
+      font-weight: 800;
+      letter-spacing: 0;
+      margin-bottom: 4px;
+    }
+
+    .detail h2 {
+      margin: 0;
+      font-size: 2rem;
+      line-height: 1.15;
+    }
+
+    .english-name {
+      margin: 4px 0 12px;
+      color: var(--muted);
+      text-transform: capitalize;
+    }
+
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin: 12px 0 16px;
+    }
+
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      min-height: 28px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: #edf3f8;
+      color: #203447;
+      font-weight: 700;
+      font-size: .88rem;
+    }
+
+    .flavor {
+      margin: 0 0 16px;
+      padding: 12px;
+      border-left: 4px solid var(--yellow);
+      background: #fff9db;
+      color: #344054;
+      line-height: 1.65;
+    }
+
+    .stats {
+      display: grid;
+      gap: 10px;
+    }
+
+    .stat {
+      display: grid;
+      grid-template-columns: 72px minmax(0, 1fr) 38px;
+      gap: 8px;
+      align-items: center;
+      color: var(--muted);
+      font-size: .9rem;
+    }
+
+    .bar {
+      height: 9px;
+      border-radius: 999px;
+      overflow: hidden;
+      background: #e5ecf4;
+    }
+
+    .bar span {
+      display: block;
+      height: 100%;
+      width: var(--value);
+      border-radius: inherit;
+      background: linear-gradient(90deg, var(--blue), var(--green));
+    }
+
+    .grid-panel {
+      min-width: 0;
+    }
+
+    .meta-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      align-items: center;
+      margin-bottom: 10px;
+      color: var(--muted);
+      font-size: .95rem;
+    }
+
+    .card-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(154px, 1fr));
+      gap: 12px;
+    }
+
+    .card {
+      min-height: 224px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: var(--panel);
+      box-shadow: 0 12px 28px rgba(23, 32, 42, .08);
+      cursor: pointer;
+      overflow: hidden;
+      transition: transform .16s ease, border-color .16s ease, box-shadow .16s ease;
+    }
+
+    .card:hover,
+    .card.active {
+      transform: translateY(-3px);
+      border-color: var(--blue);
+      box-shadow: 0 18px 34px rgba(47, 111, 179, .18);
+    }
+
+    .card-art {
+      display: grid;
+      place-items: center;
+      height: 124px;
+      background: linear-gradient(180deg, #eef5fb, #f8fbff);
+    }
+
+    .card-art img {
+      width: 108px;
+      height: 108px;
+      object-fit: contain;
+    }
+
+    .card-body {
+      padding: 10px;
+    }
+
+    .card-id {
+      color: var(--muted);
+      font-size: .78rem;
+      font-weight: 800;
+    }
+
+    .card-name {
+      margin-top: 2px;
+      min-height: 27px;
+      font-weight: 900;
+      font-size: 1.05rem;
+      line-height: 1.3;
+    }
+
+    .mini-types {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-top: 8px;
+    }
+
+    .mini-types span {
+      padding: 3px 7px;
+      border-radius: 999px;
+      background: #edf3f8;
+      font-size: .76rem;
+      color: #334155;
+      font-weight: 700;
+    }
+
+    .empty,
+    .loading {
+      padding: 30px;
+      border: 1px dashed var(--line);
+      border-radius: 8px;
+      background: rgba(255, 255, 255, .72);
+      color: var(--muted);
+      text-align: center;
+    }
+
+    .skeleton {
+      animation: pulse 1.2s ease-in-out infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: .55; }
+      50% { opacity: 1; }
+    }
+
+    @media (max-width: 900px) {
+      header,
+      .layout,
+      .toolbar {
+        grid-template-columns: 1fr;
+      }
+
+      .detail,
+      .toolbar {
+        position: static;
+      }
+
+      .toolbar {
+        gap: 10px;
+      }
+    }
+
+    @media (max-width: 560px) {
+      .app {
+        width: min(100% - 20px, 1180px);
+        padding-top: 18px;
+      }
+
+      .api-pill {
+        white-space: normal;
+      }
+
+      .card-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .detail-hero {
+        min-height: 250px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <header>
+      <div>
+        <h1>中文寶可夢圖鑑</h1>
+        <p class="subtitle">即時串接 PokeAPI，顯示寶可夢圖片、繁體中文名稱、屬性、特性、能力值與圖鑑介紹。</p>
+      </div>
+      <div class="api-pill" aria-label="API 連線狀態">
+        <span class="status-dot" id="statusDot"></span>
+        <span id="apiStatus">準備連線 PokeAPI</span>
+      </div>
+    </header>
+
+    <section class="toolbar" aria-label="圖鑑工具列">
+      <label class="field">
+        <svg class="search-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path d="m21 21-4.35-4.35M10.6 18.2a7.6 7.6 0 1 1 0-15.2 7.6 7.6 0 0 1 0 15.2Z" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+        </svg>
+        <input id="searchInput" type="search" placeholder="搜尋中文名、英文名或編號，例如：皮卡丘 / pikachu / 25">
+      </label>
+      <label class="field">
+        <select id="typeFilter" aria-label="依屬性篩選">
+          <option value="all">全部屬性</option>
+        </select>
+      </label>
+      <button class="button secondary" id="randomBtn" type="button">隨機一隻</button>
+      <button class="button" id="loadMoreBtn" type="button">載入更多</button>
+    </section>
+
+    <section class="layout">
+      <aside class="detail" id="detailPanel" aria-live="polite">
+        <div class="detail-hero">
+          <img class="skeleton" src="" alt="" id="detailImage">
+        </div>
+        <div class="detail-body">
+          <div class="id-label" id="detailId">#---</div>
+          <h2 id="detailName">載入中</h2>
+          <p class="english-name" id="detailEnglish">connecting...</p>
+          <div class="chips" id="detailChips"></div>
+          <p class="flavor" id="detailFlavor">正在向 PokeAPI 取得寶可夢資料。</p>
+          <div class="stats" id="detailStats"></div>
+        </div>
+      </aside>
+
+      <section class="grid-panel">
+        <div class="meta-row">
+          <span id="resultCount">尚未載入資料</span>
+          <span>資料來源：pokeapi.co</span>
+        </div>
+        <div class="card-grid" id="pokemonGrid"></div>
+        <div class="loading" id="loadingBox">載入第一批寶可夢中...</div>
+      </section>
+    </section>
+  </main>
+
+  <script>
+    const API_BASE = "https://pokeapi.co/api/v2";
+    const PAGE_SIZE = 18;
+    const typeNames = {
+      normal: "一般",
+      fire: "火",
+      water: "水",
+      electric: "電",
+      grass: "草",
+      ice: "冰",
+      fighting: "格鬥",
+      poison: "毒",
+      ground: "地面",
+      flying: "飛行",
+      psychic: "超能力",
+      bug: "蟲",
+      rock: "岩石",
+      ghost: "幽靈",
+      dragon: "龍",
+      dark: "惡",
+      steel: "鋼",
+      fairy: "妖精"
+    };
+    const statNames = {
+      hp: "HP",
+      attack: "攻擊",
+      defense: "防禦",
+      "special-attack": "特攻",
+      "special-defense": "特防",
+      speed: "速度"
+    };
+
+    const state = {
+      offset: 0,
+      list: [],
+      rendered: [],
+      selectedId: null,
+      typeFilter: "all",
+      searchTerm: "",
+      isLoading: false
+    };
+
+    const grid = document.querySelector("#pokemonGrid");
+    const loadingBox = document.querySelector("#loadingBox");
+    const resultCount = document.querySelector("#resultCount");
+    const loadMoreBtn = document.querySelector("#loadMoreBtn");
+    const randomBtn = document.querySelector("#randomBtn");
+    const searchInput = document.querySelector("#searchInput");
+    const typeFilter = document.querySelector("#typeFilter");
+    const apiStatus = document.querySelector("#apiStatus");
+    const statusDot = document.querySelector("#statusDot");
+
+    const detailImage = document.querySelector("#detailImage");
+    const detailId = document.querySelector("#detailId");
+    const detailName = document.querySelector("#detailName");
+    const detailEnglish = document.querySelector("#detailEnglish");
+    const detailChips = document.querySelector("#detailChips");
+    const detailFlavor = document.querySelector("#detailFlavor");
+    const detailStats = document.querySelector("#detailStats");
+
+    function formatId(id) {
+      return `#${String(id).padStart(4, "0")}`;
+    }
+
+    function getChineseName(names, fallback) {
+      const zhHant = names?.find((item) => item.language.name.toLowerCase() === "zh-hant");
+      const zhHans = names?.find((item) => item.language.name.toLowerCase() === "zh-hans");
+      const jaHrkt = names?.find((item) => item.language.name.toLowerCase() === "ja-hrkt");
+      return zhHant?.name || zhHans?.name || jaHrkt?.name || fallback;
+    }
+
+    function getFlavorText(entries) {
+      const zhHant = entries?.find((item) => item.language.name.toLowerCase() === "zh-hant");
+      const zhHans = entries?.find((item) => item.language.name.toLowerCase() === "zh-hans");
+      const english = entries?.find((item) => item.language.name === "en");
+      const text = zhHant?.flavor_text || zhHans?.flavor_text || english?.flavor_text || "目前沒有圖鑑介紹。";
+      return text.replace(/\f/g, " ").replace(/\n/g, " ");
+    }
+
+    async function fetchJson(url) {
+      const response = await fetch(url);
+      if (!response.ok) {
+        throw new Error(`API 回應失敗：${response.status}`);
+      }
+      return response.json();
+    }
+
+    async function hydratePokemon(summary) {
+      const pokemon = await fetchJson(summary.url);
+      const species = await fetchJson(pokemon.species.url);
+      const types = pokemon.types.map((item) => ({
+        key: item.type.name,
+        name: typeNames[item.type.name] || item.type.name
+      }));
+      const abilities = pokemon.abilities.map((item) => ({
+        key: item.ability.name,
+        name: item.ability.name.replaceAll("-", " "),
+        url: item.ability.url
+      }));
+
+      return {
+        id: pokemon.id,
+        englishName: pokemon.name,
+        chineseName: getChineseName(species.names, pokemon.name),
+        image: pokemon.sprites.other["official-artwork"].front_default || pokemon.sprites.front_default,
+        types,
+        abilities,
+        height: pokemon.height / 10,
+        weight: pokemon.weight / 10,
+        stats: pokemon.stats.map((item) => ({
+          key: item.stat.name,
+          name: statNames[item.stat.name] || item.stat.name,
+          value: item.base_stat
+        })),
+        flavor: getFlavorText(species.flavor_text_entries)
+      };
+    }
+
+    async function localizeAbilities(pokemon) {
+      if (pokemon.abilitiesLocalized) return pokemon.abilities;
+
+      pokemon.abilities = await Promise.all(pokemon.abilities.map(async (ability) => {
+        try {
+          const data = await fetchJson(ability.url);
+          return {
+            ...ability,
+            name: getChineseName(data.names, ability.name)
+          };
+        } catch {
+          return ability;
+        }
+      }));
+      pokemon.abilitiesLocalized = true;
+      return pokemon.abilities;
+    }
+
+    function setStatus(text, ok = true) {
+      apiStatus.textContent = text;
+      statusDot.style.background = ok ? "var(--green)" : "var(--accent)";
+    }
+
+    function renderTypeOptions() {
+      Object.entries(typeNames).forEach(([key, name]) => {
+        const option = document.createElement("option");
+        option.value = key;
+        option.textContent = name;
+        typeFilter.append(option);
+      });
+    }
+
+    function pokemonMatches(pokemon) {
+      const term = state.searchTerm.trim().toLowerCase();
+      const typeOk = state.typeFilter === "all" || pokemon.types.some((type) => type.key === state.typeFilter);
+      if (!term) return typeOk;
+
+      const searchOk =
+        String(pokemon.id) === term ||
+        formatId(pokemon.id).toLowerCase().includes(term) ||
+        pokemon.englishName.toLowerCase().includes(term) ||
+        pokemon.chineseName.toLowerCase().includes(term);
+      return typeOk && searchOk;
+    }
+
+    function renderGrid() {
+      const filtered = state.list.filter(pokemonMatches);
+      state.rendered = filtered;
+      grid.innerHTML = "";
+
+      if (!filtered.length && !state.isLoading) {
+        loadingBox.className = "empty";
+        loadingBox.hidden = false;
+        loadingBox.textContent = "沒有符合條件的寶可夢。可以清除搜尋或載入更多資料。";
+      } else {
+        loadingBox.hidden = true;
+      }
+
+      filtered.forEach((pokemon) => {
+        const card = document.createElement("button");
+        card.className = `card${pokemon.id === state.selectedId ? " active" : ""}`;
+        card.type = "button";
+        card.dataset.id = pokemon.id;
+        card.innerHTML = `
+          <div class="card-art">
+            <img src="${pokemon.image}" alt="${pokemon.chineseName}">
+          </div>
+          <div class="card-body">
+            <div class="card-id">${formatId(pokemon.id)}</div>
+            <div class="card-name">${pokemon.chineseName}</div>
+            <div class="mini-types">
+              ${pokemon.types.map((type) => `<span>${type.name}</span>`).join("")}
+            </div>
+          </div>
+        `;
+        card.addEventListener("click", () => selectPokemon(pokemon.id));
+        grid.append(card);
+      });
+
+      resultCount.textContent = `已載入 ${state.list.length} 隻，顯示 ${filtered.length} 隻`;
+    }
+
+    async function selectPokemon(id) {
+      const pokemon = state.list.find((item) => item.id === id);
+      if (!pokemon) return;
+
+      state.selectedId = id;
+      await localizeAbilities(pokemon);
+      detailImage.classList.remove("skeleton");
+      detailImage.src = pokemon.image;
+      detailImage.alt = pokemon.chineseName;
+      detailId.textContent = formatId(pokemon.id);
+      detailName.textContent = pokemon.chineseName;
+      detailEnglish.textContent = pokemon.englishName;
+      detailFlavor.textContent = pokemon.flavor;
+      detailChips.innerHTML = [
+        ...pokemon.types.map((type) => `<span class="chip">${type.name}</span>`),
+        `<span class="chip">身高 ${pokemon.height} m</span>`,
+        `<span class="chip">體重 ${pokemon.weight} kg</span>`,
+        ...pokemon.abilities.map((ability) => `<span class="chip">特性：${ability.name}</span>`)
+      ].join("");
+      detailStats.innerHTML = pokemon.stats.map((stat) => `
+        <div class="stat">
+          <span>${stat.name}</span>
+          <div class="bar"><span style="--value:${Math.min(100, stat.value / 180 * 100)}%"></span></div>
+          <strong>${stat.value}</strong>
+        </div>
+      `).join("");
+      renderGrid();
+    }
+
+    async function loadMore() {
+      if (state.isLoading) return;
+      state.isLoading = true;
+      loadMoreBtn.disabled = true;
+      loadingBox.hidden = false;
+      loadingBox.className = "loading";
+      loadingBox.textContent = "正在向 PokeAPI 取得資料...";
+      setStatus("連線中");
+
+      try {
+        const page = await fetchJson(`${API_BASE}/pokemon?limit=${PAGE_SIZE}&offset=${state.offset}`);
+        const hydrated = await Promise.all(page.results.map(hydratePokemon));
+        state.list.push(...hydrated);
+        state.list.sort((a, b) => a.id - b.id);
+        state.offset += PAGE_SIZE;
+        setStatus("PokeAPI 已連線");
+
+        if (!state.selectedId && state.list.length) {
+          await selectPokemon(state.list[0].id);
+        } else {
+          renderGrid();
+        }
+      } catch (error) {
+        console.error(error);
+        setStatus("連線失敗", false);
+        loadingBox.className = "empty";
+        loadingBox.hidden = false;
+        loadingBox.textContent = "無法取得 PokeAPI 資料，請確認網路連線後再試一次。";
+      } finally {
+        state.isLoading = false;
+        loadMoreBtn.disabled = false;
+      }
+    }
+
+    async function chooseRandomPokemon() {
+      const source = state.rendered.length ? state.rendered : state.list;
+      if (!source.length) return;
+      const randomPokemon = source[Math.floor(Math.random() * source.length)];
+      await selectPokemon(randomPokemon.id);
+      document.querySelector(`.card[data-id="${randomPokemon.id}"]`)?.scrollIntoView({
+        behavior: "smooth",
+        block: "nearest"
+      });
+    }
+
+    searchInput.addEventListener("input", (event) => {
+      state.searchTerm = event.target.value;
+      renderGrid();
+    });
+
+    typeFilter.addEventListener("change", (event) => {
+      state.typeFilter = event.target.value;
+      renderGrid();
+    });
+
+    loadMoreBtn.addEventListener("click", loadMore);
+    randomBtn.addEventListener("click", chooseRandomPokemon);
+
+    renderTypeOptions();
+    loadMore();
+  </script>
+</body>
+</html>
